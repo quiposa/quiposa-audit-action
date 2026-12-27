@@ -1,0 +1,27 @@
+name: Quiposa audit
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: '0 9 * * 1' # every Monday 09:00 UTC
+
+permissions:
+  contents: read
+
+jobs:
+  quiposa-audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # Scan the checked-out repository (source, migrations, built output)
+      - uses: quiposa/quiposa-audit-action@v1
+        with:
+          fail-on: high
+
+      # Or scan your deployed app URL (uncomment and set your URL)
+      # - uses: quiposa/quiposa-audit-action@v1
+      #   with:
+      #     url: 'https://your-app.example.com'
+      #     fail-on: high

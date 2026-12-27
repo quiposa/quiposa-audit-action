@@ -1,0 +1,72 @@
+name: 'Quiposa Security & Checkout Audit'
+description: 'Passive security and checkout-readiness checks for AI-built apps (Lovable, Bolt, Cursor, v0 + Supabase). No secrets needed.'
+author: 'Quiposa'
+branding:
+  icon: 'shield'
+  color: 'blue'
+
+inputs:
+  url:
+    description: 'Public https:// URL of your deployed app to scan (read-only GET requests). If omitted, the checked-out repository is scanned.'
+    required: false
+    default: ''
+  path:
+    description: 'Local directory to scan (read-only). Defaults to the repository root when no url is given.'
+    required: false
+    default: ''
+  fail-on:
+    description: 'Fail the step when findings reach this severity: high, medium or none (report only).'
+    required: false
+    default: 'high'
+  report-path:
+    description: 'Where to write the JSON report.'
+    required: false
+    default: 'quiposa-audit-report.json'
+
+outputs:
+  score:
+    description: 'Readiness score from 0 to 100 (lowest score when both url and path are scanned).'
+    value: ${{ steps.audit.outputs.score }}
+  high-count:
+    description: 'Number of HIGH findings.'
+    value: ${{ steps.audit.outputs.high_count }}
+  medium-count:
+    description: 'Number of MEDIUM findings.'
+    value: ${{ steps.audit.outputs.medium_count }}
+  low-count:
+    description: 'Number of LOW findings.'
+    value: ${{ steps.audit.outputs.low_count }}
+  findings-count:
+    description: 'Total number of findings, including INFO notes.'
+    value: ${{ steps.audit.outputs.findings_count }}
+  report-path:
+    description: 'Path to the JSON report.'
+    value: ${{ steps.audit.outputs.report_path }}
+  result:
+    description: 'pass or fail, according to the fail-on threshold.'
+    value: ${{ steps.audit.outputs.result }}
+
+runs:
+  using: 'composite'
+  steps:
+    - name: Run Quiposa passive audit
+      id: audit
+      shell: bash
+      env:
+        QUIPOSA_URL: ${{ inputs.url }}
+        QUIPOSA_PATH: ${{ inputs.path }}
+        QUIPOSA_FAIL_ON: ${{ inputs.fail-on }}
+        QUIPOSA_REPORT_PATH: ${{ inputs.report-path }}
+        QUIPOSA_ACTION_PATH: ${{ github.action_path }}
+      run: |
+        set -euo pipefail
+        if ! command -v node >/dev/null 2>&1; then
+          echo "::error::Node.js is required but was not found on this runner."
+          exit 2
+        fi
+        NODE_MAJOR="$(node -p 'process.versions.node.split(".")[0]')"
+        if [ "${NODE_MAJOR}" -lt 18 ]; then
+          echo "::error::Node.js 18 or newer is required (found $(node -v)). GitHub-hosted ubuntu-latest includes it; otherwise add actions/setup-node with node-version 20."
+          exit 2
+        fi
+        node "${QUIPOSA_ACTION_PATH}/src/run.mjs"

@@ -1,0 +1,15 @@
+{
+  "name": "quiposa-audit-action",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Free passive security and checkout-readiness GitHub Action by Quiposa for AI-built apps (Lovable, Bolt, Cursor, v0 + Supabase).",
+  "type": "module",
+  "scripts": {
+    "test": "node test/action.test.mjs"
+  },
+  "author": "Quiposa",
+  "license": "MIT",
+  "engines": { "node": ">=18.0.0" },
+  "homepage": "https://launchlatam.pages.dev/en/",
+  "repository": { "type": "git", "url": "https://github.com/quiposa/quiposa-audit-action.git" }
+}
